@@ -31,6 +31,7 @@ export function convertToTree<T extends { children?: T[] }>(items: T[]): T[] {
 export function convertFlatToTree<T extends { id: string; parentId: string }>(items: T[]): (T & { children: T[] })[] {
 	const itemMap = new Map<string, T & { children: T[] }>();
 	const result: (T & { children: T[] })[] = [];
+	const orphanIds: string[] = [];
 
 	// First pass: create a map of all items
 	for (const item of items) {
@@ -48,8 +49,17 @@ export function convertFlatToTree<T extends { id: string; parentId: string }>(it
 			const parent = itemMap.get(item.parentId);
 			if (parent) {
 				parent.children.push(node);
+			} else {
+				orphanIds.push(item.id);
+				result.push(node);
 			}
 		}
+	}
+
+	if (orphanIds.length > 0) {
+		console.warn(
+			`[convertFlatToTree] Found ${orphanIds.length} items with non-existent parentId: ${orphanIds.join(", ")}. These items have been added to the root level.`,
+		);
 	}
 
 	return result;

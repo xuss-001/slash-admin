@@ -16,7 +16,6 @@ interface SearchItem {
 	path: string;
 }
 
-// 高亮文本组件
 const HighlightText = ({ text, query }: { text: string; query: string }) => {
 	if (!query) return <>{text}</>;
 
@@ -26,8 +25,7 @@ const HighlightText = ({ text, query }: { text: string; query: string }) => {
 		<>
 			{parts.map((part, i) =>
 				part.toLowerCase() === query.toLowerCase() ? (
-					// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
-					<span key={i} className="text-primary">
+					<span key={`${part}-${i}`} className="text-primary">
 						{part}
 					</span>
 				) : (

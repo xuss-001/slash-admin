@@ -169,11 +169,7 @@ export function RoleModal({ title, show, formValue, onOk, onCancel }: RoleModalP
 					<Button variant="outline" onClick={onCancel}>
 						Cancel
 					</Button>
-					<Button
-						onClick={() => {
-							form.handleSubmit(onOk)();
-						}}
-					>
+					<Button onClick={form.handleSubmit(onOk)}>
 						Save
 					</Button>
 				</DialogFooter>
