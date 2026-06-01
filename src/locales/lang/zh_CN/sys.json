@@ -84,6 +84,15 @@
 			"closeLeft": "关闭左侧标签页",
 			"closeRight": "关闭右侧标签页"
 		},
+		"clipboard": {
+			"copied": "已复制到剪贴板",
+			"copyFailed": "复制失败，请重试或手动复制",
+			"notSupported": "当前浏览器不支持剪贴板功能"
+		},
+		"code": {
+			"highlightLoadFailed": "代码高亮加载失败，请检查网络连接",
+			"highlightError": "代码高亮加载失败"
+		},
 		"nav": {
 			"dashboard": "仪表板",
 			"pages": "页面",

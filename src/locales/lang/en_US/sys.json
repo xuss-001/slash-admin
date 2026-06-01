@@ -162,6 +162,15 @@
 			"closeRight": "Close Right",
 			"fullscreen": "FullScreen",
 			"refresh": "Refresh"
+		},
+		"clipboard": {
+			"copied": "Copied to clipboard",
+			"copyFailed": "Copy failed, please try again or copy manually",
+			"notSupported": "Clipboard is not supported in this browser"
+		},
+		"code": {
+			"highlightLoadFailed": "Code highlight load failed, please check your network",
+			"highlightError": "Code highlight load failed"
 		}
 	}
 }

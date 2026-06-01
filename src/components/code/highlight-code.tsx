@@ -1,5 +1,6 @@
 import { Icon } from "@/components/icon";
 import { useCopyToClipboard } from "@/hooks";
+import { t } from "@/locales/i18n";
 import { useSettings } from "@/store/settingStore";
 import { Button } from "@/ui/button";
 import { cn } from "@/utils";
@@ -38,7 +39,7 @@ export function HighlightCode({ code, options, className, withCopy = true }: Hig
 				if (mounted) {
 					setError(error);
 					setIsLoading(false);
-					toast.error("代码高亮加载失败，请检查网络连接");
+					toast.error(t("sys.code.highlightLoadFailed"));
 				}
 			}
 		}
@@ -63,7 +64,7 @@ export function HighlightCode({ code, options, className, withCopy = true }: Hig
 	if (error) {
 		return (
 			<div className={cn("w-full p-3 rounded-md bg-destructive/10 text-destructive", className)}>
-			<p className="mb-2 font-medium">代码高亮加载失败</p>
+			<p className="mb-2 font-medium">{t("sys.code.highlightError")}</p>
 			<pre className="whitespace-pre-wrap">
 				{code}
 			</pre>
