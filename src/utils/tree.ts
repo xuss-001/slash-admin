@@ -23,44 +23,76 @@ export function convertToTree<T extends { children?: T[] }>(items: T[]): T[] {
 	return tree;
 }
 
+export type OrphanStrategy = "discard" | "root" | "separate";
+
+export interface ConvertFlatToTreeOptions<T> {
+	orphanStrategy?: OrphanStrategy;
+	onOrphan?: (orphans: Array<T & { children: T[] }>) => void;
+}
+
 /**
  * Convert a flat array with parentId to a tree structure
  * @param items - An array of items with parentId
+ * @param options - Options for conversion
  * @returns A tree structure with children property
  */
-export function convertFlatToTree<T extends { id: string; parentId: string }>(items: T[]): (T & { children: T[] })[] {
-	const itemMap = new Map<string, T & { children: T[] }>();
-	const result: (T & { children: T[] })[] = [];
-	const orphanIds: string[] = [];
+export function convertFlatToTree<T extends { id: string; parentId: string }>(
+	items: T[],
+	options?: ConvertFlatToTreeOptions<T> & { orphanStrategy?: "discard" | "root" },
+): (T & { children: T[] })[];
 
-	// First pass: create a map of all items
+/**
+ * Convert a flat array with parentId to a tree structure
+ * @param items - An array of items with parentId
+ * @param options - Options for conversion with orphanStrategy: 'separate'
+ * @returns An object containing tree and orphans
+ */
+export function convertFlatToTree<T extends { id: string; parentId: string }>(
+	items: T[],
+	options: ConvertFlatToTreeOptions<T> & { orphanStrategy: "separate" },
+): { tree: (T & { children: T[] })[]; orphans: (T & { children: T[] })[] };
+
+export function convertFlatToTree<T extends { id: string; parentId: string }>(
+	items: T[],
+	options: ConvertFlatToTreeOptions<T> = {},
+): (T & { children: T[] })[] | { tree: (T & { children: T[] })[]; orphans: (T & { children: T[] })[] } {
+	const { orphanStrategy = "discard", onOrphan } = options;
+
+	const itemMap = new Map<string, T & { children: T[] }>();
+	const tree: (T & { children: T[] })[] = [];
+	const orphans: Array<T & { children: T[] }> = [];
+
 	for (const item of items) {
 		itemMap.set(item.id, { ...item, children: [] });
 	}
 
-	// Second pass: build the tree
 	for (const item of items) {
 		const node = itemMap.get(item.id);
 		if (!node) continue;
 
 		if (item.parentId === "") {
-			result.push(node);
+			tree.push(node);
 		} else {
 			const parent = itemMap.get(item.parentId);
 			if (parent) {
 				parent.children.push(node);
 			} else {
-				orphanIds.push(item.id);
-				result.push(node);
+				orphans.push(node);
 			}
 		}
 	}
 
-	if (orphanIds.length > 0) {
-		console.warn(
-			`[convertFlatToTree] Found ${orphanIds.length} items with non-existent parentId: ${orphanIds.join(", ")}. These items have been added to the root level.`,
-		);
+	if (orphans.length > 0) {
+		onOrphan?.(orphans);
+
+		if (orphanStrategy === "root") {
+			tree.push(...orphans);
+		}
 	}
 
-	return result;
+	if (orphanStrategy === "separate") {
+		return { tree, orphans };
+	}
+
+	return tree;
 }
