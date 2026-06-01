@@ -1,22 +1,26 @@
-import userService from "@/api/services/userService";
+import userService, { type SignUpReq } from "@/api/services/userService";
 import { Button } from "@/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/ui/form";
 import { Input } from "@/ui/input";
 import { useMutation } from "@tanstack/react-query";
+import { Loader2 } from "lucide-react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 import { ReturnButton } from "./components/ReturnButton";
 import { LoginStateEnum, useLoginStateContext } from "./providers/login-provider";
 
 function RegisterForm() {
 	const { t } = useTranslation();
 	const { loginState, backToLogin } = useLoginStateContext();
+	const [loading, setLoading] = useState(false);
 
 	const signUpMutation = useMutation({
 		mutationFn: userService.signup,
 	});
 
-	const form = useForm({
+	const form = useForm<SignUpReq & { confirmPassword: string }>({
 		defaultValues: {
 			username: "",
 			email: "",
@@ -25,10 +29,21 @@ function RegisterForm() {
 		},
 	});
 
-	const onFinish = async (values: any) => {
-		console.log("Received values of form: ", values);
-		await signUpMutation.mutateAsync(values);
-		backToLogin();
+	const onFinish = async (values: SignUpReq & { confirmPassword: string }) => {
+		setLoading(true);
+		try {
+			await signUpMutation.mutateAsync(values);
+			toast.success(t("sys.login.registerSuccessTitle"), {
+				closeButton: true,
+			});
+			backToLogin();
+		} catch (error) {
+			toast.error(t("sys.login.registerFailedTitle"), {
+				closeButton: true,
+			});
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	if (loginState !== LoginStateEnum.REGISTER) return null;
@@ -99,7 +114,8 @@ function RegisterForm() {
 					)}
 				/>
 
-				<Button type="submit" className="w-full">
+				<Button type="submit" className="w-full" disabled={loading}>
+					{loading && <Loader2 className="animate-spin mr-2" />}
 					{t("sys.login.registerButton")}
 				</Button>
 

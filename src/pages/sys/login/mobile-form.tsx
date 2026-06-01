@@ -3,7 +3,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "@/ui/input-otp";
 import { REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ReturnButton } from "./components/ReturnButton";
@@ -16,18 +16,26 @@ interface CountdownProps {
 }
 
 function Countdown({ value, onChange, onFinish }: CountdownProps) {
+	const onChangeRef = useRef(onChange);
+	const onFinishRef = useRef(onFinish);
+
+	useEffect(() => {
+		onChangeRef.current = onChange;
+		onFinishRef.current = onFinish;
+	}, [onChange, onFinish]);
+
 	useEffect(() => {
 		if (value <= 0) {
-			onFinish();
+			onFinishRef.current();
 			return;
 		}
 
 		const timer = setInterval(() => {
-			onChange(value - 1);
+			onChangeRef.current(value - 1);
 		}, 1000);
 
 		return () => clearInterval(timer);
-	}, [value, onChange, onFinish]);
+	}, [value]);
 
 	return null;
 }
@@ -57,13 +65,17 @@ function MobileForm() {
 		setSecond(60);
 	};
 
-	const reset = () => {
+	const reset = useCallback(() => {
 		setCountdown(0);
 		setSecond(60);
-	};
+	}, []);
+
+	const handleCountdownChange = useCallback((time: number) => {
+		setCountdown(time);
+		setSecond(time);
+	}, []);
 
 	const onFinish = (values: MobileFormValues) => {
-		console.log("Received values of form: ", values);
 	};
 
 	return (
@@ -103,10 +115,7 @@ function MobileForm() {
 										<div className="flex items-center justify-center">
 											<Countdown
 												value={countdown}
-												onChange={(time) => {
-													setCountdown(time);
-													setSecond(time);
-												}}
+												onChange={handleCountdownChange}
 												onFinish={reset}
 											/>
 											<span className="ml-1">{t("sys.login.sendSmsText", { second })}</span>
