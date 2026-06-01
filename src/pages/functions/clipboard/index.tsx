@@ -5,14 +5,14 @@ import { Card, CardContent } from "@/ui/card";
 import { Input } from "@/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/ui/tooltip";
 import { faker } from "@faker-js/faker";
-import { type ChangeEvent, useState } from "react";
+import { type ChangeEvent, useMemo, useState } from "react";
 
 export default function ClipboardPage() {
 	const { copyFn } = useCopyToClipboard();
 
 	const [value, setValue] = useState("https://www.npmjs.com/package/");
 
-	const textOnClick = faker.lorem.paragraphs({ min: 3, max: 5 });
+	const textOnClick = useMemo(() => faker.lorem.paragraphs({ min: 3, max: 5 }), []);
 
 	const handleChange = (e: ChangeEvent<HTMLInputElement>) => setValue(e.target.value);
 	const CopyButton = (

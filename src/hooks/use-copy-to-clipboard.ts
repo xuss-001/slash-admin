@@ -13,18 +13,17 @@ export const useCopyToClipboard = (): ReturnType => {
 
 	const copyFn: CopyFn = async (text) => {
 		if (!navigator?.clipboard) {
-			console.warn("Clipboard not supported");
+			toast.error("当前浏览器不支持剪贴板功能");
 			return false;
 		}
 
-		// Try to save to clipboard then save it in the state if worked
 		try {
 			await navigator.clipboard.writeText(text);
 			setCopiedText(text);
-			toast.success("Copied!");
+			toast.success("已复制到剪贴板");
 			return true;
 		} catch (error) {
-			console.warn("Copy failed", error);
+			toast.error("复制失败，请重试或手动复制");
 			setCopiedText(null);
 			return false;
 		}
