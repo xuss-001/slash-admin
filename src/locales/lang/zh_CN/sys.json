@@ -71,6 +71,7 @@
 			"termsOfService": " 服务条款 ",
 			"privacyPolicy": " 隐私政策 ",
 			"logout": "退出",
+			"logoutFailed": "退出登录失败，请稍后重试",
 			"signInFormDescription": "输入您的账号登录到您的账户",
 			"noAccount": "没有账号？"
 		},

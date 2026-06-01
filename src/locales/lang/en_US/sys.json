@@ -39,6 +39,7 @@
 			"loginSuccessDesc": "Welcome back",
 			"loginSuccessTitle": "Login successful",
 			"logout": "Logout",
+			"logoutFailed": "Logout failed, please try again later",
 			"mobile": "Mobile",
 			"mobilePlaceholder": "Please input mobile",
 			"mobileSignInFormTitle": "Mobile sign in",

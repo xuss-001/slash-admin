@@ -1,10 +1,21 @@
 import { GLOBAL_CONFIG } from "@/global-config";
 import { t } from "@/locales/i18n";
+import { router } from "@/router";
 import userStore from "@/store/userStore";
 import axios, { type AxiosRequestConfig, type AxiosError, type AxiosResponse } from "axios";
 import { toast } from "sonner";
 import type { Result } from "#/api";
 import { ResultStatus } from "#/enum";
+
+let latestAccessToken: string | undefined;
+
+userStore.subscribe(
+	(state) => state.userToken.accessToken,
+	(accessToken) => {
+		latestAccessToken = accessToken;
+	},
+	{ fireImmediately: true },
+);
 
 const axiosInstance = axios.create({
 	baseURL: GLOBAL_CONFIG.apiBaseUrl,
@@ -14,9 +25,8 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
 	(config) => {
-		const { accessToken } = userStore.getState().userToken;
-		if (accessToken) {
-			config.headers.Authorization = `Bearer ${accessToken}`;
+		if (latestAccessToken) {
+			config.headers.Authorization = `Bearer ${latestAccessToken}`;
 		}
 		return config;
 	},
@@ -38,7 +48,7 @@ axiosInstance.interceptors.response.use(
 		toast.error(errMsg, { position: "top-center" });
 		if (response?.status === 401) {
 			userStore.getState().actions.clearUserInfoAndToken();
-			window.location.replace("/auth/login");
+			router.navigate("/auth/login", { replace: true });
 		}
 		return Promise.reject(error);
 	},

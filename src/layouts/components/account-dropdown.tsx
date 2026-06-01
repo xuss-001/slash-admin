@@ -6,6 +6,7 @@ import { Button } from "@/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/ui/dropdown-menu";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router";
+import { toast } from "sonner";
 
 /**
  * Account Dropdown
@@ -19,12 +20,12 @@ export default function AccountDropdown() {
 	const logout = async () => {
 		try {
 			await userService.logout();
-		} catch (error) {
-			console.log(error);
-		} finally {
 			clearUserInfoAndToken();
 			backToLogin();
 			replace("/auth/login");
+		} catch (error) {
+			toast.error(t("sys.login.logoutFailed"), { position: "top-center" });
+			console.log(error);
 		}
 	};
 
