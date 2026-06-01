@@ -91,8 +91,8 @@ export default function PermissionPage() {
 		if (user) {
 			try {
 				await signIn({ username: user.username, password: user.password });
-			} catch {
-				// signIn 内部已处理错误提示，此处捕获避免 unhandled rejection
+			} catch (error) {
+				console.error("Switch user failed:", error);
 			}
 		}
 	};

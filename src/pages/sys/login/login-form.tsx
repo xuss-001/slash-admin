@@ -42,6 +42,8 @@ export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRe
 			toast.success(t("sys.login.loginSuccessTitle"), {
 				closeButton: true,
 			});
+		} catch (error) {
+			console.error("Login failed:", error);
 		} finally {
 			setLoading(false);
 		}
