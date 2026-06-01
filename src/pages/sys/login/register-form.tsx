@@ -3,6 +3,7 @@ import { Button } from "@/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/ui/form";
 import { Input } from "@/ui/input";
 import { useMutation } from "@tanstack/react-query";
+import { AxiosError } from "axios";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -38,9 +39,11 @@ function RegisterForm() {
 			});
 			backToLogin();
 		} catch (error) {
-			toast.error(t("sys.login.registerFailedTitle"), {
-				closeButton: true,
-			});
+			if (!(error instanceof AxiosError)) {
+				toast.error(error instanceof Error ? error.message : t("sys.api.operationFailed"), {
+					closeButton: true,
+				});
+			}
 		} finally {
 			setLoading(false);
 		}

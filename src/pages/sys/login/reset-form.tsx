@@ -2,38 +2,22 @@ import { Icon } from "@/components/icon";
 import { Button } from "@/ui/button";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/ui/form";
 import { Input } from "@/ui/input";
-import { Loader2 } from "lucide-react";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
 import { ReturnButton } from "./components/ReturnButton";
 import { LoginStateEnum, useLoginStateContext } from "./providers/login-provider";
 
 function ResetForm() {
 	const { t } = useTranslation();
 	const { loginState, backToLogin } = useLoginStateContext();
-	const [loading, setLoading] = useState(false);
 	const form = useForm<{ email: string }>({
 		defaultValues: {
 			email: "",
 		},
 	});
 
-	const onFinish = async (values: { email: string }) => {
-		setLoading(true);
-		try {
-			toast.success(t("sys.login.sendEmailSuccessTitle"), {
-				closeButton: true,
-			});
-			backToLogin();
-		} catch (error) {
-			toast.error(t("sys.login.sendEmailFailedTitle"), {
-				closeButton: true,
-			});
-		} finally {
-			setLoading(false);
-		}
+	const onFinish = (values: { email: string }) => {
+		backToLogin();
 	};
 
 	if (loginState !== LoginStateEnum.RESET_PASSWORD) return null;
@@ -62,8 +46,7 @@ function ResetForm() {
 							</FormItem>
 						)}
 					/>
-					<Button type="submit" className="w-full" disabled={loading}>
-						{loading && <Loader2 className="animate-spin mr-2" />}
+					<Button type="submit" className="w-full">
 						{t("sys.login.sendEmailButton")}
 					</Button>
 					<ReturnButton onClick={backToLogin} />
