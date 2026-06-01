@@ -85,11 +85,15 @@ export default function PermissionPage() {
 	const signIn = useSignIn();
 	const { check, checkAny, checkAll } = useAuthCheck();
 
-	const handleSwitch = (_username: string) => {
+	const handleSwitch = async (_username: string) => {
 		if (_username === username) return;
 		const user = DB_USER.find((user) => user.username === _username);
 		if (user) {
-			signIn({ username: user.username, password: user.password });
+			try {
+				await signIn({ username: user.username, password: user.password });
+			} catch {
+				// signIn 内部已处理错误提示，此处捕获避免 unhandled rejection
+			}
 		}
 	};
 	return (
@@ -110,7 +114,7 @@ export default function PermissionPage() {
 				<CardContent>
 					<div className="flex items-center gap-2">
 						<Text variant="body1">当前用户角色：</Text>
-						{permissions && permissions.length > 0 ? (
+						{roles && roles.length > 0 ? (
 							<Text variant="body1">[{roles?.map((role) => role.name).join(", ")}]</Text>
 						) : (
 							<Text variant="body1">[]</Text>
